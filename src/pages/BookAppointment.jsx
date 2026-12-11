@@ -1,57 +1,157 @@
-import React, { useEffect, useState } from 'react';
-import {
-  fetchMenuServices,
-  SALON_RECIPIENT_EMAILS,
-  submitAppointmentRequest
-} from '../services/apiService';
+import React, { useEffect, useRef, useState } from 'react';
+import { submitAppointmentRequest } from '../services/apiService';
+
+function parseCsvRow(line) {
+  const result = [];
+  let current = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (ch === '"') {
+      inQuotes = !inQuotes;
+    } else if (ch === ',' && !inQuotes) {
+      result.push(current.trim());
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  result.push(current.trim());
+  return result;
+}
+
+function parseServicesCsv(text) {
+  const lines = text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+
+  if (lines.length < 2) return [];
+
+  const headers = parseCsvRow(lines[0]).map((h) => h.toLowerCase());
+  return lines.slice(1).map((line, index) => {
+    const values = parseCsvRow(line);
+    const row = {};
+    headers.forEach((header, idx) => {
+      row[header] = values[idx] ?? '';
+    });
+    return {
+      id: row.id || String(index + 1),
+      category: row.category || 'General',
+      name: row.name || 'Service',
+      price: row.price || '',
+      duration: row.duration || '',
+      description: row.description || ''
+    };
+  });
+}
 
 export default function BookAppointment({ preselectedService }) {
   const [services, setServices] = useState([]);
+  const [selectedServices, setSelectedServices] = useState(
+    preselectedService ? [preselectedService] : []
+  );
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [formData, setFormData] = useState({
     clientName: '',
     phone: '',
     email: '',
-    service: preselectedService || '',
+    preferredContact: 'Phone',
     preferredDate: '',
     preferredTime: '',
     notes: ''
   });
   const [submittedNotice, setSubmittedNotice] = useState('');
+  const [errorNotice, setErrorNotice] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const dropdownRef = useRef(null);
 
   useEffect(() => {
-    fetchMenuServices()
-      .then((data) => {
-        setServices(data);
-        if (!preselectedService && data.length > 0) {
-          setFormData((prev) => ({
-            ...prev,
-            service: prev.service || data[0].ServiceName
-          }));
+    let active = true;
+
+    async function loadServices() {
+      try {
+        const res = await fetch('/data/services.csv');
+        if (!res.ok) return;
+        const text = await res.text();
+        if (!active) return;
+        const parsed = parseServicesCsv(text);
+        setServices(parsed);
+        if (!preselectedService && parsed.length > 0) {
+          setSelectedServices((prev) => (prev.length === 0 ? [parsed[0].name] : prev));
         }
-      })
-      .catch(() => {
-        // Fallback if CSV cannot be read
-      });
+      } catch {
+        // Ignore fetch errors in fallback mode
+      }
+    }
+
+    loadServices();
+    return () => {
+      active = false;
+    };
   }, [preselectedService]);
 
   useEffect(() => {
-    if (preselectedService) {
-      setFormData((prev) => ({ ...prev, service: preselectedService }));
-    }
+    if (!preselectedService) return;
+    setSelectedServices((prev) =>
+      prev.includes(preselectedService) ? prev : [...prev, preselectedService]
+    );
   }, [preselectedService]);
+
+  useEffect(() => {
+    function handleOutsideClick(event) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setDropdownOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
 
   function handleChange(e) {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   }
 
-  async function handleSubmit(e) {
-    e.preventDefault();
-    await submitAppointmentRequest(formData);
-    setSubmittedNotice(
-      `Your email app has been opened to send your request to ${SALON_RECIPIENT_EMAILS}. We will reach out shortly to confirm!`
+  function handleToggleService(serviceName) {
+    setSelectedServices((prev) =>
+      prev.includes(serviceName)
+        ? prev.filter((item) => item !== serviceName)
+        : [...prev, serviceName]
     );
   }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (selectedServices.length === 0 || submitting) return;
+
+    setSubmitting(true);
+    setSubmittedNotice('');
+    setErrorNotice('');
+
+    const joinedServices = selectedServices.join(', ');
+    try {
+      const result = await submitAppointmentRequest({
+        ...formData,
+        services: selectedServices,
+        service: joinedServices
+      });
+
+      const recipientLabel = result?.recipients || 'our salon team';
+      setSubmittedNotice(
+        `Your appointment request (${joinedServices} • Preferred contact: ${formData.preferredContact}) was sent to ${recipientLabel}. We will reach out shortly to confirm!`
+      );
+    } catch (err) {
+      setErrorNotice(
+        err?.message || 'Unable to send your appointment request right now.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const displayValue = selectedServices.join(', ');
 
   return (
     <section className="page-section">
@@ -59,7 +159,7 @@ export default function BookAppointment({ preselectedService }) {
         <p className="gold-eyebrow">Reserve Your Spot</p>
         <h2>Book an Appointment</h2>
         <p className="body-copy">
-          Fill out your details below and click the button at the bottom to email our salon team directly.
+          Fill out your details below and click the button at the bottom to send your request to our salon team.
         </p>
       </div>
 
@@ -105,23 +205,63 @@ export default function BookAppointment({ preselectedService }) {
         </div>
 
         <div className="form-group">
-          <label htmlFor="service">Desired Service *</label>
+          <label htmlFor="preferredContact">Preferred Method of Contact *</label>
           <select
-            id="service"
-            name="service"
+            id="preferredContact"
+            name="preferredContact"
             required
-            value={formData.service}
+            value={formData.preferredContact}
             onChange={handleChange}
           >
-            {services.length === 0 && (
-              <option value="General Salon Appointment">General Salon Appointment</option>
-            )}
-            {services.map((item) => (
-              <option key={item.id} value={item.ServiceName}>
-                {item.ServiceName} ({item.Price})
-              </option>
-            ))}
+            <option value="Phone">Phone</option>
+            <option value="Email">Email</option>
           </select>
+        </div>
+
+        <div className="form-group" ref={dropdownRef}>
+          <label htmlFor="desiredServicesInput">Desired Services *</label>
+          <div className="dropdown-multiselect">
+            <input
+              id="desiredServicesInput"
+              name="desiredServicesInput"
+              type="text"
+              readOnly
+              required
+              placeholder="Select one or more services..."
+              value={displayValue}
+              onClick={() => setDropdownOpen((prev) => !prev)}
+            />
+            {dropdownOpen && (
+              <div className="dropdown-menu" role="listbox" aria-multiselectable="true">
+                {services.length === 0 ? (
+                  <label className="dropdown-option">
+                    <input
+                      type="checkbox"
+                      checked={selectedServices.includes('General Salon Appointment')}
+                      onChange={() => handleToggleService('General Salon Appointment')}
+                    />
+                    <span>General Salon Appointment</span>
+                  </label>
+                ) : (
+                  services.map((item) => {
+                    const checked = selectedServices.includes(item.name);
+                    return (
+                      <label key={item.id} className="dropdown-option">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => handleToggleService(item.name)}
+                        />
+                        <span>
+                          {item.name} ({item.price})
+                        </span>
+                      </label>
+                    );
+                  })
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="form-row">
@@ -162,10 +302,15 @@ export default function BookAppointment({ preselectedService }) {
           />
         </div>
 
-        <button type="submit" className="primary-btn submit-btn">
-          Send Appointment Email
+        <button
+          type="submit"
+          className="primary-btn submit-btn"
+          disabled={selectedServices.length === 0 || submitting}
+        >
+          {submitting ? 'Sending...' : 'Send Appointment Email'}
         </button>
 
+        {errorNotice && <p className="status-msg error">{errorNotice}</p>}
         {submittedNotice && <p className="success-banner">{submittedNotice}</p>}
       </form>
     </section>

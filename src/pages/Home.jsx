@@ -1,18 +1,18 @@
 import React from 'react';
-import heroPlaceholder from '../assets/home/hero-placeholder.svg';
-import gallery1 from '../assets/home/gallery-1.svg';
-import gallery2 from '../assets/home/gallery-2.svg';
+import sofiaPhoto from '../assets/home/sofia.jpeg';
+import apartmentSetupPhoto from '../assets/home/setup.jpeg';
 
 export default function Home({ onNavigate }) {
   return (
     <section className="page-section">
+      {/* 1. Hero: Book Appointment & See Services */}
       <div className="hero-card">
         <div className="hero-text">
-          <p className="gold-eyebrow">Welcome to Luxury Self-Care</p>
-          <h1>Where Pink Meets Gold Elegance</h1>
+          <p className="gold-eyebrow">Chofia&apos;s Glam &bull; By Appointment Only</p>
+          <h1>Affordable Glam for Kids &amp; Adults</h1>
           <p className="body-copy">
-            At <strong>Chofia&apos;s Glam</strong>, we specialize in custom nail artistry,
-            relaxing spa pedicures, and beauty treatments tailored to make you shine.
+            We don&apos;t keep set salon hours—appointments are scheduled directly by
+            reaching out. Explore our services or request a time that works for you.
           </p>
           <div className="hero-actions">
             <button
@@ -20,59 +20,57 @@ export default function Home({ onNavigate }) {
               className="primary-btn"
               onClick={() => onNavigate('book')}
             >
-              Book an Appointment
+              Book Appointment
             </button>
             <button
               type="button"
               className="secondary-btn"
-              onClick={() => onNavigate('menu')}
+              onClick={() => onNavigate('Services')}
             >
-              View Service Menu
+              See Services
             </button>
           </div>
         </div>
+      </div>
+
+      {/* 2. About Sofia: Text on Left, Picture on Right */}
+      <div className="hero-card">
+        <div className="hero-text">
+          <p className="gold-eyebrow">Meet the Founder</p>
+          <h2>About Sofia</h2>
+          <p className="body-copy">
+            Sofia is a student at Texas Tech University studying early education to
+            become a K–1st grade teacher. She started <strong>Chofia&apos;s Glam</strong> to
+            help pay for college by offering budget-friendly options for parents who
+            want their kids&apos; hair and nails done—while also welcoming adult clients.
+          </p>
+        </div>
         <div className="hero-image-wrap">
           <img
-            src={heroPlaceholder}
-            alt="Chofia's Glam Salon Interior Placeholder"
+            src={sofiaPhoto}
+            alt="Sofia, founder of Chofia's Glam"
             className="responsive-img"
           />
         </div>
       </div>
 
-      <div className="info-grid">
-        <article className="info-card">
-          <h3>Salon Hours</h3>
-          <p>Tuesday – Friday: 9:30 AM – 7:00 PM</p>
-          <p>Saturday: 9:00 AM – 6:00 PM</p>
-          <p>Sunday &amp; Monday: Closed</p>
-        </article>
-
-        <article className="info-card">
-          <h3>Location &amp; Contact</h3>
-          <p>123 Glam Avenue, Suite 100</p>
-          <p>Phone: (555) 234-5678</p>
-          <p>Email: bookings@chofiasglam.com</p>
-        </article>
-
-        <article className="info-card">
-          <h3>Our Promise</h3>
-          <p>
-            Hospital-grade sanitation, cruelty-free gel polishes, and personalized
-            one-on-one glam sessions.
+      {/* 3. Our Apartment Setup: Text on Left, Picture on Right */}
+      <div className="hero-card">
+        <div className="hero-text">
+          <p className="gold-eyebrow">Transparent &amp; Upfront</p>
+          <h2>Our Apartment Setup</h2>
+          <p className="body-copy">
+            We don&apos;t have a commercial storefront or fixed walk-in hours. All
+            sessions take place out of Sofia&apos;s apartment by appointment, and we want
+            you to see the exact space and setup before you book.
           </p>
-        </article>
-      </div>
-
-      <div className="home-gallery">
-        <h2 className="section-heading">Inside the Salon</h2>
-        <div className="two-col-gallery">
-          <div className="gallery-frame">
-            <img src={gallery1} alt="Signature Nail Bar" className="responsive-img" />
-          </div>
-          <div className="gallery-frame">
-            <img src={gallery2} alt="Luxury Pedicure Lounge" className="responsive-img" />
-          </div>
+        </div>
+        <div className="hero-image-wrap">
+          <img
+            src={apartmentSetupPhoto}
+            alt="Sofia's apartment nail and beauty setup"
+            className="responsive-img"
+          />
         </div>
       </div>
     </section>

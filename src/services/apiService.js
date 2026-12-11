@@ -1,18 +1,14 @@
 /**
  * Data & Action Service Layer for Chofia's Glam
  * ---------------------------------------------------------------------------
- * Currently reads static local CSV / asset folders and triggers mailto: emails.
- * When migrating to an ASP.NET Core (C#) + SQL Server (SSMS) backend, replace
- * the internals of these functions with fetch('/api/...') calls while keeping
- * the returned data shapes identical so React components need zero rewrites.
+ * Reads static local CSV / asset folders and posts appointment requests to the
+ * local Python API server so Gmail credentials and recipient addresses stay
+ * strictly on the backend.
  */
 
-// Hardcoded recipient email(s) for booking notifications (comma-separated if multiple)
-export const SALON_RECIPIENT_EMAILS = 'williamdpaar@gmail.com';
+const API_BASE_URL = 'http://127.0.0.1:8765';
+const EMAIL_API_URL = `${API_BASE_URL}/api/send-appointment-email`;
 
-/**
- * Simple CSV parser that handles quoted values containing commas.
- */
 function parseCSV(csvText) {
   const lines = csvText
     .split(/\r?\n/)
@@ -21,7 +17,7 @@ function parseCSV(csvText) {
 
   if (lines.length < 2) return [];
 
-  const headers = lines[0].split(',').map((h) => h.trim());
+  const headers = lines[0].split(',').map((h) => h.trim().toLowerCase());
 
   return lines.slice(1).map((line, index) => {
     const values = [];
@@ -49,72 +45,109 @@ function parseCSV(csvText) {
   });
 }
 
-/**
- * Fetches menu services from /public/data/menu.csv.
- * Future SQL Server equivalent: GET /api/services
- */
 export async function fetchMenuServices() {
-  const response = await fetch('/data/menu.csv');
+  let response = await fetch('/data/services.csv');
   if (!response.ok) {
-    throw new Error('Unable to load menu.csv');
+    response = await fetch('/data/menu.csv');
+  }
+  if (!response.ok) {
+    throw new Error('Unable to load services.csv or menu.csv');
   }
   const csvText = await response.text();
   return parseCSV(csvText);
 }
 
 /**
- * Dynamically imports all image files placed inside src/assets/reviews/.
- * Future SQL Server equivalent: GET /api/reviews
+ * Loads review metadata from /data/reviews.csv (imgname, rating, user, description)
+ * and pairs each entry with its matching asset in src/assets/reviews/ if present.
  */
-export function fetchReviewGallery() {
+export async function fetchReviewGallery() {
   const imageModules = import.meta.glob(
     '../assets/reviews/*.{png,jpg,jpeg,webp,gif,svg}',
     { eager: true }
   );
 
-  return Object.entries(imageModules).map(([path, mod], index) => {
-    const fileName = path.split('/').pop() || `review-${index + 1}`;
-    const cleanLabel = fileName
-      .replace(/\.[^/.]+$/, '')
-      .replace(/[-_]/g, ' ')
-      .replace(/\b\w/g, (c) => c.toUpperCase());
+  const imageMap = {};
+  const fallbackList = [];
+
+  Object.entries(imageModules).forEach(([path, mod]) => {
+    const fileName = (path.split('/').pop() || '').toLowerCase();
+    const baseName = fileName.replace(/\.[^/.]+$/, '');
+    imageMap[fileName] = mod.default;
+    imageMap[baseName] = mod.default;
+    fallbackList.push({ fileName, baseName, src: mod.default });
+  });
+
+  const response = await fetch('/data/reviews.csv');
+  if (!response.ok) {
+    throw new Error('Unable to load reviews.csv');
+  }
+
+  const csvText = await response.text();
+  const rows = parseCSV(csvText);
+
+  return rows.map((row, index) => {
+    const rawImg = (row.imgname || '').trim();
+    const lowerImg = rawImg.toLowerCase();
+    const lowerBase = lowerImg.replace(/\.[^/.]+$/, '');
+
+    const matchedSrc =
+      imageMap[lowerImg] ||
+      imageMap[lowerBase] ||
+      fallbackList[index]?.src ||
+      '';
+
+    const cleanAlt =
+      rawImg
+        .replace(/\.[^/.]+$/, '')
+        .replace(/[-_]/g, ' ')
+        .replace(/\b\w/g, (c) => c.toUpperCase()) || `Review ${index + 1}`;
+
+    const rawUser = (row.user || '').trim();
+    const userLabel =
+      !rawUser || rawUser.toLowerCase() === 'anonymus'
+        ? 'Anonymous'
+        : rawUser;
+
+    const parsedRating = Number(row.rating);
+    const rating =
+      Number.isFinite(parsedRating) && parsedRating > 0 ? parsedRating : 5;
 
     return {
       id: index + 1,
-      src: mod.default,
-      alt: cleanLabel
+      imgname: rawImg,
+      src: matchedSrc,
+      alt: cleanAlt,
+      rating,
+      user: userLabel,
+      description: (row.description || '').trim()
     };
   });
 }
 
 /**
- * Formats booking details and opens the client's email app pre-addressed
- * to SALON_RECIPIENT_EMAILS.
- * Future SQL Server equivalent: POST /api/appointments
+ * Sends booking details to the Python backend server, which reads
+ * GMAIL_SENDER, GMAIL_APP_PASSWORD, and SALON_RECIPIENTS from Backend/.env
+ * on the server so secrets and recipient addresses stay off the frontend.
  */
 export async function submitAppointmentRequest(bookingData) {
-  const subject = encodeURIComponent(
-    `New Appointment Request - ${bookingData.clientName} (${bookingData.service})`
-  );
+  const response = await fetch(EMAIL_API_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(bookingData)
+  });
 
-  const bodyLines = [
-    "Hello Chofia's Glam Team,",
-    '',
-    'A new appointment request has been submitted:',
-    `• Client Name: ${bookingData.clientName}`,
-    `• Phone: ${bookingData.phone}`,
-    `• Client Email: ${bookingData.email || 'Not provided'}`,
-    `• Requested Service: ${bookingData.service}`,
-    `• Preferred Date: ${bookingData.preferredDate}`,
-    `• Preferred Time: ${bookingData.preferredTime}`,
-    `• Notes: ${bookingData.notes || 'None'}`,
-    '',
-    "Sent from Chofia's Glam Website"
-  ];
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || 'Failed to send appointment email');
+  }
 
-  const body = encodeURIComponent(bodyLines.join('\n'));
-  const mailtoUrl = `mailto:${SALON_RECIPIENT_EMAILS}?subject=${subject}&body=${body}`;
-
-  window.location.href = mailtoUrl;
-  return { success: true, mailtoUrl };
+  return {
+    ok: true,
+    recipients: Array.isArray(data.recipients)
+      ? data.recipients.join(', ')
+      : 'Salon Team'
+  };
 }

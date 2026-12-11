@@ -2,7 +2,7 @@ import React from 'react';
 
 const NAV_TABS = [
   { id: 'home', label: 'Home' },
-  { id: 'menu', label: 'Menu' },
+  { id: 'services', label: 'Services' },
   { id: 'reviews', label: 'Reviews' },
   { id: 'book', label: 'Book Appointment' }
 ];
