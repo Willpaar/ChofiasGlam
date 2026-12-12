@@ -26,7 +26,7 @@
 }
 
 html {
-  font-size: 130%;
+  font-size: 112%;
   scroll-behavior: smooth;
 }
 
@@ -34,8 +34,8 @@ body {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   background-color: var(--pink-bg);
   color: var(--text-main);
-  line-height: 1.65;
-  font-size: 1.15rem;
+  line-height: 1.6;
+  font-size: 1rem;
   width: 100%;
   min-height: 100vh;
 }
@@ -51,10 +51,10 @@ body {
 .top-bar {
   width: 100%;
   background: linear-gradient(90deg, var(--white) 0%, var(--pink-soft) 100%);
-  border-bottom: 0.18em solid var(--gold-main);
-  padding: 1.5% 4%;
+  border-bottom: 0.16em solid var(--gold-main);
+  padding: 1.2% 3%;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 2%;
@@ -66,41 +66,47 @@ body {
 .brand-container {
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
 }
 
 .brand-title {
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 2.1rem;
+  font-size: 1.75rem;
   font-weight: 700;
   color: var(--pink-deep);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
 }
 
 .brand-subtitle {
-  font-size: 0.95rem;
+  font-size: 0.8rem;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   color: var(--gold-dark);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .nav-links {
   display: flex;
-  flex-wrap: wrap;
-  gap: 1.5%;
-  width: 58%;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 1%;
   justify-content: flex-end;
+  flex: 1;
 }
 
 .nav-btn {
   background: transparent;
   border: 0.12em solid transparent;
   color: var(--text-main);
-  font-size: 1.15rem;
+  font-size: 0.92rem;
   font-weight: 600;
-  padding: 1.4% 2.6%;
+  padding: 0.9% 1.8%;
   border-radius: 2em;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: all 0.2s ease;
 }
 
@@ -137,7 +143,7 @@ body {
 .section-header h2,
 .section-heading {
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 2.5rem;
+  font-size: 1.9rem;
   color: var(--pink-deep);
   margin-bottom: 1%;
 }
@@ -145,24 +151,24 @@ body {
 .gold-eyebrow {
   color: var(--gold-dark);
   text-transform: uppercase;
-  letter-spacing: 0.15em;
-  font-size: 1rem;
+  letter-spacing: 0.12em;
+  font-size: 0.82rem;
   font-weight: 700;
   margin-bottom: 0.8%;
 }
 
 .body-copy {
   color: var(--text-muted);
-  font-size: 1.15rem;
+  font-size: 0.98rem;
 }
 
 /* Buttons */
 .primary-btn {
   background: linear-gradient(135deg, var(--pink-deep), #d81b60);
   color: var(--white);
-  border: 0.14em solid var(--gold-main);
-  padding: 2.2% 4.5%;
-  font-size: 1.2rem;
+  border: 0.12em solid var(--gold-main);
+  padding: 1.8% 3.8%;
+  font-size: 0.98rem;
   font-weight: 700;
   border-radius: 2em;
   cursor: pointer;
@@ -177,9 +183,9 @@ body {
 .secondary-btn {
   background-color: var(--gold-light);
   color: var(--pink-deep);
-  border: 0.14em solid var(--gold-main);
-  padding: 2.2% 4.5%;
-  font-size: 1.2rem;
+  border: 0.12em solid var(--gold-main);
+  padding: 1.8% 3.8%;
+  font-size: 0.98rem;
   font-weight: 700;
   border-radius: 2em;
   cursor: pointer;
@@ -191,8 +197,8 @@ body {
 }
 
 .small-btn {
-  padding: 2% 5%;
-  font-size: 1rem;
+  padding: 1.6% 4%;
+  font-size: 0.88rem;
 }
 
 /* Home Page */
@@ -203,7 +209,7 @@ body {
   justify-content: space-between;
   gap: 4%;
   background: var(--white);
-  border: 0.15em solid var(--gold-main);
+  border: 0.14em solid var(--gold-main);
   border-radius: 1.2em;
   padding: 4%;
   margin-bottom: 3%;
@@ -215,27 +221,27 @@ body {
 
 .hero-text h1 {
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 2.5rem;
+  font-size: 1.95rem;
   color: var(--pink-dark);
-  line-height: 1.2;
-  margin-bottom: 2.5%;
+  line-height: 1.22;
+  margin-bottom: 2.2%;
 }
 
 .hero-text h2,
 .about-text h2,
 .setup-text h2 {
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 2.4rem;
+  font-size: 1.75rem;
   color: var(--pink-dark);
-  line-height: 1.2;
-  margin-bottom: 2%;
+  line-height: 1.25;
+  margin-bottom: 1.8%;
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 3%;
-  margin-top: 4%;
+  margin-top: 3.5%;
 }
 
 .hero-image-wrap,
@@ -287,7 +293,7 @@ body {
   width: 31.5%;
   background: var(--white);
   border: 0.12em solid var(--pink-medium);
-  border-top: 0.28em solid var(--gold-main);
+  border-top: 0.24em solid var(--gold-main);
   border-radius: 1em;
   padding: 2.5%;
 }
@@ -295,12 +301,12 @@ body {
 .info-card h3 {
   font-family: Georgia, 'Times New Roman', serif;
   color: var(--pink-deep);
-  margin-bottom: 2%;
-  font-size: 1.5rem;
+  margin-bottom: 1.8%;
+  font-size: 1.25rem;
 }
 
 .info-card p {
-  font-size: 1.15rem;
+  font-size: 0.95rem;
   color: var(--text-muted);
   margin-bottom: 1%;
 }
@@ -344,9 +350,9 @@ body {
   background: var(--white);
   border: 0.12em solid var(--gold-main);
   color: var(--text-main);
-  padding: 1% 2.5%;
+  padding: 0.9% 2.2%;
   border-radius: 2em;
-  font-size: 1.1rem;
+  font-size: 0.92rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -385,29 +391,29 @@ body {
 .menu-category-tag {
   background: var(--pink-soft);
   color: var(--pink-deep);
-  font-size: 0.95rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  padding: 1% 3%;
+  padding: 0.8% 2.6%;
   border-radius: 1em;
 }
 
 .menu-price {
   font-weight: 700;
-  font-size: 1.4rem;
+  font-size: 1.15rem;
   color: var(--gold-dark);
 }
 
 .menu-card h3 {
   font-family: Georgia, 'Times New Roman', serif;
   color: var(--pink-dark);
-  font-size: 1.5rem;
-  margin-bottom: 1.5%;
+  font-size: 1.25rem;
+  margin-bottom: 1.4%;
 }
 
 .menu-desc {
-  font-size: 1.15rem;
+  font-size: 0.95rem;
   color: var(--text-muted);
-  margin-bottom: 3%;
+  margin-bottom: 2.5%;
 }
 
 .menu-card-footer {
@@ -415,11 +421,11 @@ body {
   justify-content: space-between;
   align-items: center;
   border-top: 0.08em solid var(--pink-soft);
-  padding-top: 2.5%;
+  padding-top: 2%;
 }
 
 .menu-duration {
-  font-size: 1.05rem;
+  font-size: 0.88rem;
   color: var(--text-muted);
   font-weight: 600;
 }
@@ -496,6 +502,7 @@ body {
   text-align: center;
   color: var(--pink-dark);
   font-weight: 600;
+  font-size: 0.92rem;
 }
 
 .review-card-body {
@@ -515,27 +522,27 @@ body {
 
 .stars-visual {
   color: var(--gold-main);
-  font-size: 1.25rem;
-  letter-spacing: 0.08em;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
 }
 
 .rating-value {
-  font-size: 0.95rem;
+  font-size: 0.84rem;
   font-weight: 700;
   color: var(--gold-dark);
 }
 
 .review-user {
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 1.35rem;
+  font-size: 1.15rem;
   font-weight: 700;
   color: var(--pink-dark);
 }
 
 .review-description {
-  font-size: 1.1rem;
+  font-size: 0.94rem;
   color: var(--text-muted);
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 /* Review Lightbox Modal */
@@ -570,9 +577,9 @@ body {
   color: var(--pink-dark);
   border: 0.12em solid var(--gold-main);
   border-radius: 50%;
-  width: 2.4rem;
-  height: 2.4rem;
-  font-size: 1.5rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  font-size: 1.25rem;
   font-weight: 700;
   cursor: pointer;
   display: flex;
@@ -600,7 +607,7 @@ body {
 .status-msg {
   text-align: center;
   padding: 3%;
-  font-size: 1.2rem;
+  font-size: 1rem;
   background: var(--white);
   border-radius: 1em;
   border: 0.12em dashed var(--gold-main);
@@ -642,17 +649,17 @@ body {
   font-weight: 600;
   color: var(--pink-dark);
   margin-bottom: 1%;
-  font-size: 1.15rem;
+  font-size: 0.96rem;
 }
 
 .form-group input,
 .form-group select,
 .form-group textarea {
   width: 100%;
-  padding: 2% 2.5%;
+  padding: 1.8% 2.4%;
   border: 0.12em solid var(--pink-medium);
   border-radius: 0.6em;
-  font-size: 1.15rem;
+  font-size: 0.96rem;
   font-family: inherit;
   color: var(--text-main);
   background-color: var(--pink-bg);
@@ -673,12 +680,12 @@ body {
 
 .success-banner {
   margin-top: 2.5%;
-  padding: 2.5%;
+  padding: 2.2%;
   background-color: var(--gold-light);
   border: 0.12em solid var(--gold-main);
   border-radius: 0.8em;
   color: var(--pink-dark);
-  font-size: 1.15rem;
+  font-size: 0.96rem;
   font-weight: 600;
   text-align: center;
 }
@@ -691,18 +698,18 @@ body {
   background: var(--pink-soft);
   border-top: 0.14em solid var(--gold-main);
   color: var(--pink-dark);
-  font-size: 1.1rem;
+  font-size: 0.9rem;
 }
 
- /* Preferred Method of Contact & Desired Services Multi-Select Dropdown */
+/* Preferred Method of Contact & Desired Services Multi-Select Dropdown */
 select#preferredContact {
   appearance: none;
   -webkit-appearance: none;
   background-color: var(--gold-light);
   border: 0.14em solid var(--gold-main);
   border-radius: 0.7em;
-  padding: 2% 3%;
-  font-size: 1.15rem;
+  padding: 1.8% 2.8%;
+  font-size: 0.96rem;
   font-weight: 600;
   color: var(--pink-dark);
   cursor: pointer;
@@ -725,8 +732,8 @@ input#desiredServicesInput {
   background-color: var(--gold-light);
   border: 0.14em solid var(--gold-main);
   border-radius: 0.7em;
-  padding: 2% 3%;
-  font-size: 1.15rem;
+  padding: 1.8% 2.8%;
+  font-size: 0.96rem;
   font-weight: 600;
   color: var(--pink-dark);
   cursor: pointer;
@@ -764,11 +771,11 @@ input#desiredServicesInput:focus {
   display: flex;
   align-items: center;
   gap: 2.5%;
-  padding: 1.8% 2.5%;
+  padding: 1.6% 2.4%;
   border-radius: 0.55em;
   cursor: pointer;
   color: var(--text-main);
-  font-size: 1.1rem;
+  font-size: 0.94rem;
   font-weight: 600;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
@@ -781,7 +788,7 @@ input#desiredServicesInput:focus {
 .dropdown-option input[type="checkbox"] {
   width: auto;
   flex-shrink: 0;
-  transform: scale(1.25);
+  transform: scale(1.15);
   accent-color: var(--pink-deep);
   cursor: pointer;
 }
@@ -790,23 +797,111 @@ input#desiredServicesInput:focus {
    Mobile & Tablet Responsiveness (Percentage & Viewport-Based Breakpoints)
    ========================================================================== */
 @media (max-width: 52em) {
+  html {
+    font-size: 92%;
+  }
+
+  body {
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .main-content {
+    width: 95%;
+    margin: 3% auto;
+  }
+
   .top-bar {
     flex-direction: column;
     align-items: center;
     text-align: center;
-    padding: 3% 4%;
+    padding: 3% 2.5%;
+    gap: 2%;
+  }
+
+  .brand-title {
+    font-size: 1.45rem;
+  }
+
+  .brand-subtitle {
+    font-size: 0.72rem;
+    letter-spacing: 0.09em;
   }
 
   .nav-links {
     width: 100%;
+    flex: none;
+    flex-wrap: nowrap;
     justify-content: center;
+    align-items: center;
     margin-top: 2%;
-    gap: 2%;
+    gap: 1.2%;
+    overflow-x: auto;
   }
 
   .nav-btn {
-    padding: 2% 3.5%;
+    padding: 1.6% 2.2%;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .section-header h2,
+  .section-heading {
+    font-size: 1.45rem;
+  }
+
+  .hero-text h1 {
+    font-size: 1.5rem;
+  }
+
+  .hero-text h2,
+  .about-text h2,
+  .setup-text h2 {
+    font-size: 1.35rem;
+  }
+
+  .gold-eyebrow {
+    font-size: 0.75rem;
+  }
+
+  .body-copy,
+  .info-card p,
+  .menu-desc,
+  .review-description {
+    font-size: 0.9rem;
+  }
+
+  .info-card h3,
+  .menu-card h3 {
     font-size: 1.1rem;
+  }
+
+  .review-user {
+    font-size: 1.02rem;
+  }
+
+  .primary-btn,
+  .secondary-btn {
+    font-size: 0.9rem;
+    padding: 2.5% 4.5%;
+  }
+
+  .small-btn {
+    font-size: 0.82rem;
+    padding: 2% 4%;
+  }
+
+  .form-group label,
+  .form-group input,
+  .form-group select,
+  .form-group textarea,
+  select#preferredContact,
+  input#desiredServicesInput,
+  .dropdown-option,
+  .success-banner,
+  .site-footer {
+    font-size: 0.9rem;
   }
 
   .hero-text,
@@ -833,7 +928,7 @@ input#desiredServicesInput:focus {
   .hero-image-wrap,
   .about-image-wrap,
   .setup-image-wrap {
-    width: 82%;
+    width: 78%;
     aspect-ratio: 1 / 1;
     margin: 0 auto 3.5% auto;
   }
