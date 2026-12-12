@@ -1,6 +1,6 @@
 import React from 'react';
 
-const NAV_TABS = [
+const NAV_ITEMS = [
   { id: 'home', label: 'Home' },
   { id: 'services', label: 'Services' },
   { id: 'reviews', label: 'Reviews' },
@@ -11,18 +11,20 @@ export default function Navbar({ activeTab, onSelectTab }) {
   return (
     <header className="top-bar">
       <div className="brand-container">
-        <span className="brand-title">Chofia&apos;s Glam</span>
+        <span className="brand-title">Chofias Glamies</span>
         <span className="brand-subtitle">Nail &amp; Beauty Salon</span>
       </div>
-      <nav className="nav-links" aria-label="Primary Navigation">
-        {NAV_TABS.map((tab) => (
+
+      <nav className="nav-links" aria-label="Main Navigation">
+        {NAV_ITEMS.map((item) => (
           <button
-            key={tab.id}
+            key={item.id}
             type="button"
-            className={`nav-btn ${activeTab === tab.id ? 'active' : ''}`}
-            onClick={() => onSelectTab(tab.id)}
+            className={`nav-btn ${activeTab === item.id ? 'active' : ''}`}
+            aria-current={activeTab === item.id ? 'page' : undefined}
+            onClick={() => onSelectTab(item.id)}
           >
-            {tab.label}
+            {item.label}
           </button>
         ))}
       </nav>

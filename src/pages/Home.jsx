@@ -48,7 +48,7 @@ export default function Home({ onNavigate }) {
         <div className="hero-image-wrap">
           <img
             src={sofiaPhoto}
-            alt="Sofia, founder of Chofia's Glam"
+            alt="Sofia, founder of Chofia's Glamies"
             className="responsive-img"
           />
         </div>
