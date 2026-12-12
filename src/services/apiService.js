@@ -59,11 +59,11 @@ export async function fetchMenuServices() {
 
 /**
  * Loads review metadata from /data/reviews.csv (imgname, rating, user, description)
- * and pairs each entry with its matching asset in src/assets/reviews/ if present.
+ * and pairs each entry with its matching asset in src/assets/reviews/ (case-insensitive).
  */
 export async function fetchReviewGallery() {
   const imageModules = import.meta.glob(
-    '../assets/reviews/*.{png,jpg,jpeg,webp,gif,svg}',
+    '../assets/reviews/*.{png,jpg,jpeg,webp,gif,svg,PNG,JPG,JPEG,WEBP,GIF,SVG}',
     { eager: true }
   );
 
@@ -88,7 +88,12 @@ export async function fetchReviewGallery() {
 
   return rows.map((row, index) => {
     const rawImg = (row.imgname || '').trim();
-    const lowerImg = rawImg.toLowerCase();
+    const cleanFileName = rawImg
+      .replace(/^\/+/, '')
+      .replace(/^src\/assets\/reviews\//i, '')
+      .replace(/^assets\/reviews\//i, '')
+      .replace(/^reviews\//i, '');
+    const lowerImg = cleanFileName.toLowerCase();
     const lowerBase = lowerImg.replace(/\.[^/.]+$/, '');
 
     const matchedSrc =
@@ -98,14 +103,16 @@ export async function fetchReviewGallery() {
       '';
 
     const cleanAlt =
-      rawImg
+      cleanFileName
         .replace(/\.[^/.]+$/, '')
         .replace(/[-_]/g, ' ')
         .replace(/\b\w/g, (c) => c.toUpperCase()) || `Review ${index + 1}`;
 
     const rawUser = (row.user || '').trim();
     const userLabel =
-      !rawUser || rawUser.toLowerCase() === 'anonymus'
+      !rawUser ||
+      rawUser.toLowerCase() === 'anonymus' ||
+      rawUser.toLowerCase() === 'anonymous'
         ? 'Anonymous'
         : rawUser;
 

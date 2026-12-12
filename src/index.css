@@ -472,26 +472,30 @@ body {
   justify-content: center;
 }
 
-.review-lightbox-trigger {
+.review-img-container {
   width: 100%;
-  padding: 0;
+  aspect-ratio: 4 / 3;
+  height: 32vh;
+  border-radius: 0.7em;
+  overflow: hidden;
   border: 0.12em solid var(--pink-soft);
-  background: var(--pink-bg);
-  cursor: pointer;
-  display: block;
+  background-color: var(--pink-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .review-img-container .responsive-img,
 .review-lightbox-trigger .responsive-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
 }
 
 .review-img-placeholder {
   width: 100%;
-  height: 24vh;
+  height: 32vh;
   border-radius: 0.7em;
   background-color: var(--pink-soft);
   border: 0.12em dashed var(--gold-main);
