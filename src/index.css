@@ -71,7 +71,7 @@ body {
 
 .brand-title {
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 1.75rem;
+  font-size: 2rem;
   font-weight: 700;
   color: var(--pink-deep);
   letter-spacing: 0.03em;
@@ -79,7 +79,7 @@ body {
 }
 
 .brand-subtitle {
-  font-size: 0.8rem;
+  font-size: 1rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--gold-dark);
@@ -100,7 +100,7 @@ body {
   background: transparent;
   border: 0.12em solid transparent;
   color: var(--text-main);
-  font-size: 0.92rem;
+  font-size: 1.4rem;
   font-weight: 600;
   padding: 0.9% 1.8%;
   border-radius: 2em;
@@ -231,7 +231,7 @@ body {
 .about-text h2,
 .setup-text h2 {
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 1.75rem;
+  font-size: 2.5rem;
   color: var(--pink-dark);
   line-height: 1.25;
   margin-bottom: 1.8%;
