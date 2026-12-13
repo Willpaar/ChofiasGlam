@@ -139,9 +139,7 @@ export default function BookAppointment({ preselectedService }) {
       });
 
       const recipientLabel = result?.recipients || 'our salon team';
-      setSubmittedNotice(
-        `Your appointment request (${joinedServices} • Preferred contact: ${formData.preferredContact}) was sent to ${recipientLabel}. We will reach out shortly to confirm!`
-      );
+      setSubmittedNotice('Email sent successfully');
     } catch (err) {
       setErrorNotice(
         err?.message || 'Unable to send your appointment request right now.'
