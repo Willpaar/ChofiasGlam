@@ -7,8 +7,13 @@
  */
 
 const rawBaseUrl = import.meta.env.VITE_API_BASE_URL;
-const API_BASE_URL = rawBaseUrl !== undefined ? rawBaseUrl.replace(/\/+$/, '') : 'http://127.0.0.1:8765';
-const EMAIL_API_URL = `${API_BASE_URL}/api/send-appointment-email`;
+const API_BASE_URL =
+  rawBaseUrl !== undefined
+    ? rawBaseUrl.trim().replace(/^\/+|\/+$/g, '')
+    : 'http://127.0.0.1:8765';
+const EMAIL_API_URL = API_BASE_URL
+  ? `${API_BASE_URL}/api/send-appointment-email`
+  : '/api/send-appointment-email';
 
 function parseCSV(csvText) {
   const lines = csvText
